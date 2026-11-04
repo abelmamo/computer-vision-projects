@@ -1,0 +1,16 @@
+{
+  "detection": {
+    "correlation_peak_z": 2.0,
+    "mean_image_peak_z": 2.0
+  },
+  "oasis": {
+    "lam_sigma": 12.0,
+    "threshold_sigma": 1.0
+  },
+  "derivative": {
+    "threshold_sigma": 2.5
+  },
+  "cnn": {
+    "threshold": 0.1
+  }
+}

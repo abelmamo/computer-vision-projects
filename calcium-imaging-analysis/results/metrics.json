@@ -1,0 +1,58 @@
+{
+  "test_movies": 10,
+  "neurons_per_movie": 40,
+  "frames": 1200,
+  "fps": 15.0,
+  "motion": {
+    "residual_rmse_px": 0.077,
+    "motion_rms_px": 0.9645
+  },
+  "detection": {
+    "correlation_image": {
+      "precision": 0.774,
+      "recall": 0.9075,
+      "f1": 0.8354,
+      "matched": 363,
+      "predicted": 469,
+      "true": 400
+    },
+    "mean_image": {
+      "precision": 0.7017,
+      "recall": 0.735,
+      "f1": 0.7179,
+      "matched": 294,
+      "predicted": 419,
+      "true": 400
+    }
+  },
+  "spikes": {
+    "neurons_scored": 363,
+    "derivative_threshold": {
+      "precision": 0.9371,
+      "recall": 0.7697,
+      "f1": 0.8452,
+      "matched": 10631,
+      "predicted": 11344,
+      "true": 13812,
+      "median_correlation": 0.9254
+    },
+    "oasis_deconvolution": {
+      "precision": 0.9039,
+      "recall": 0.8008,
+      "f1": 0.8492,
+      "matched": 11060,
+      "predicted": 12236,
+      "true": 13812,
+      "median_correlation": 0.9498
+    },
+    "cnn": {
+      "precision": 0.9478,
+      "recall": 0.9438,
+      "f1": 0.9458,
+      "matched": 13036,
+      "predicted": 13754,
+      "true": 13812,
+      "median_correlation": 0.982
+    }
+  }
+}
