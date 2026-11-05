@@ -1,0 +1,219 @@
+{
+  "test_cells": 8,
+  "angles": 49,
+  "iterations": 10,
+  "noise": 0.03,
+  "na_objective": 1.2,
+  "na_illumination": 0.9,
+  "methods": {
+    "born_direct": {
+      "rmse_near_cell": 0.01123,
+      "dry_mass_error_pct": -32.15669,
+      "dry_mass_error_near_cell_pct": -51.03797,
+      "dry_mass_true_pg": 51.07194,
+      "mean_ri_error_cytoplasm": -0.01248,
+      "mean_ri_error_nucleus": -0.0101,
+      "mean_ri_error_nucleoli": -0.03942,
+      "mean_ri_error_lipid_droplets": -0.0619,
+      "mean_abs_ri_error_cytoplasm": 0.01248,
+      "mean_abs_ri_error_nucleus": 0.0101,
+      "mean_abs_ri_error_nucleoli": 0.03942,
+      "mean_abs_ri_error_lipid_droplets": 0.0619
+    },
+    "rytov_direct": {
+      "rmse_near_cell": 0.00826,
+      "dry_mass_error_pct": 0.20198,
+      "dry_mass_error_near_cell_pct": -28.05403,
+      "dry_mass_true_pg": 51.07194,
+      "mean_ri_error_cytoplasm": -0.00852,
+      "mean_ri_error_nucleus": -0.00412,
+      "mean_ri_error_nucleoli": -0.01162,
+      "mean_ri_error_lipid_droplets": -0.03075,
+      "mean_abs_ri_error_cytoplasm": 0.00852,
+      "mean_abs_ri_error_nucleus": 0.00412,
+      "mean_abs_ri_error_nucleoli": 0.01162,
+      "mean_abs_ri_error_lipid_droplets": 0.03075
+    },
+    "rytov_constrained": {
+      "rmse_near_cell": 0.0049,
+      "dry_mass_error_pct": 14.02248,
+      "dry_mass_error_near_cell_pct": -4.52448,
+      "dry_mass_true_pg": 51.07194,
+      "mean_ri_error_cytoplasm": -0.00319,
+      "mean_ri_error_nucleus": 0.00317,
+      "mean_ri_error_nucleoli": -0.00314,
+      "mean_ri_error_lipid_droplets": -0.02173,
+      "mean_abs_ri_error_cytoplasm": 0.00319,
+      "mean_abs_ri_error_nucleus": 0.00317,
+      "mean_abs_ri_error_nucleoli": 0.00314,
+      "mean_abs_ri_error_lipid_droplets": 0.02173
+    }
+  },
+  "by_angles": {
+    "7": {
+      "fourier_coverage": 0.01101,
+      "rytov_direct": {
+        "rmse_near_cell": 0.00853,
+        "dry_mass_error_pct": 0.20598,
+        "dry_mass_error_near_cell_pct": -27.15133,
+        "dry_mass_true_pg": 51.07194,
+        "mean_ri_error_cytoplasm": -0.00895,
+        "mean_ri_error_nucleus": -0.00357,
+        "mean_ri_error_nucleoli": -0.01567,
+        "mean_ri_error_lipid_droplets": -0.04367,
+        "mean_abs_ri_error_cytoplasm": 0.00895,
+        "mean_abs_ri_error_nucleus": 0.00357,
+        "mean_abs_ri_error_nucleoli": 0.01567,
+        "mean_abs_ri_error_lipid_droplets": 0.04367
+      },
+      "rytov_constrained": {
+        "rmse_near_cell": 0.00527,
+        "dry_mass_error_pct": 14.82455,
+        "dry_mass_error_near_cell_pct": -5.6866,
+        "dry_mass_true_pg": 51.07194,
+        "mean_ri_error_cytoplasm": -0.00395,
+        "mean_ri_error_nucleus": 0.00282,
+        "mean_ri_error_nucleoli": -0.00408,
+        "mean_ri_error_lipid_droplets": -0.02811,
+        "mean_abs_ri_error_cytoplasm": 0.00395,
+        "mean_abs_ri_error_nucleus": 0.00282,
+        "mean_abs_ri_error_nucleoli": 0.00408,
+        "mean_abs_ri_error_lipid_droplets": 0.02811
+      }
+    },
+    "13": {
+      "fourier_coverage": 0.01869,
+      "rytov_direct": {
+        "rmse_near_cell": 0.00837,
+        "dry_mass_error_pct": 0.20383,
+        "dry_mass_error_near_cell_pct": -27.82279,
+        "dry_mass_true_pg": 51.07194,
+        "mean_ri_error_cytoplasm": -0.00869,
+        "mean_ri_error_nucleus": -0.00402,
+        "mean_ri_error_nucleoli": -0.01334,
+        "mean_ri_error_lipid_droplets": -0.03816,
+        "mean_abs_ri_error_cytoplasm": 0.00869,
+        "mean_abs_ri_error_nucleus": 0.00402,
+        "mean_abs_ri_error_nucleoli": 0.01334,
+        "mean_abs_ri_error_lipid_droplets": 0.03816
+      },
+      "rytov_constrained": {
+        "rmse_near_cell": 0.00499,
+        "dry_mass_error_pct": 14.15517,
+        "dry_mass_error_near_cell_pct": -5.14031,
+        "dry_mass_true_pg": 51.07194,
+        "mean_ri_error_cytoplasm": -0.00346,
+        "mean_ri_error_nucleus": 0.00279,
+        "mean_ri_error_nucleoli": -0.00374,
+        "mean_ri_error_lipid_droplets": -0.02381,
+        "mean_abs_ri_error_cytoplasm": 0.00346,
+        "mean_abs_ri_error_nucleus": 0.00279,
+        "mean_abs_ri_error_nucleoli": 0.00374,
+        "mean_abs_ri_error_lipid_droplets": 0.02381
+      }
+    },
+    "25": {
+      "fourier_coverage": 0.02906,
+      "rytov_direct": {
+        "rmse_near_cell": 0.00829,
+        "dry_mass_error_pct": 0.20089,
+        "dry_mass_error_near_cell_pct": -27.94951,
+        "dry_mass_true_pg": 51.07194,
+        "mean_ri_error_cytoplasm": -0.00857,
+        "mean_ri_error_nucleus": -0.00403,
+        "mean_ri_error_nucleoli": -0.01201,
+        "mean_ri_error_lipid_droplets": -0.03342,
+        "mean_abs_ri_error_cytoplasm": 0.00857,
+        "mean_abs_ri_error_nucleus": 0.00403,
+        "mean_abs_ri_error_nucleoli": 0.01201,
+        "mean_abs_ri_error_lipid_droplets": 0.03342
+      },
+      "rytov_constrained": {
+        "rmse_near_cell": 0.00491,
+        "dry_mass_error_pct": 14.23414,
+        "dry_mass_error_near_cell_pct": -4.56107,
+        "dry_mass_true_pg": 51.07194,
+        "mean_ri_error_cytoplasm": -0.00326,
+        "mean_ri_error_nucleus": 0.00311,
+        "mean_ri_error_nucleoli": -0.00301,
+        "mean_ri_error_lipid_droplets": -0.02188,
+        "mean_abs_ri_error_cytoplasm": 0.00326,
+        "mean_abs_ri_error_nucleus": 0.00311,
+        "mean_abs_ri_error_nucleoli": 0.00301,
+        "mean_abs_ri_error_lipid_droplets": 0.02188
+      }
+    },
+    "49": {
+      "fourier_coverage": 0.04109,
+      "rytov_direct": {
+        "rmse_near_cell": 0.00826,
+        "dry_mass_error_pct": 0.20198,
+        "dry_mass_error_near_cell_pct": -28.05403,
+        "dry_mass_true_pg": 51.07194,
+        "mean_ri_error_cytoplasm": -0.00852,
+        "mean_ri_error_nucleus": -0.00412,
+        "mean_ri_error_nucleoli": -0.01162,
+        "mean_ri_error_lipid_droplets": -0.03075,
+        "mean_abs_ri_error_cytoplasm": 0.00852,
+        "mean_abs_ri_error_nucleus": 0.00412,
+        "mean_abs_ri_error_nucleoli": 0.01162,
+        "mean_abs_ri_error_lipid_droplets": 0.03075
+      },
+      "rytov_constrained": {
+        "rmse_near_cell": 0.0049,
+        "dry_mass_error_pct": 14.02248,
+        "dry_mass_error_near_cell_pct": -4.52448,
+        "dry_mass_true_pg": 51.07194,
+        "mean_ri_error_cytoplasm": -0.00319,
+        "mean_ri_error_nucleus": 0.00317,
+        "mean_ri_error_nucleoli": -0.00314,
+        "mean_ri_error_lipid_droplets": -0.02173,
+        "mean_abs_ri_error_cytoplasm": 0.00319,
+        "mean_abs_ri_error_nucleus": 0.00317,
+        "mean_abs_ri_error_nucleoli": 0.00314,
+        "mean_abs_ri_error_lipid_droplets": 0.02173
+      }
+    },
+    "97": {
+      "fourier_coverage": 0.05017,
+      "rytov_direct": {
+        "rmse_near_cell": 0.00825,
+        "dry_mass_error_pct": 0.20519,
+        "dry_mass_error_near_cell_pct": -28.10394,
+        "dry_mass_true_pg": 51.07194,
+        "mean_ri_error_cytoplasm": -0.00852,
+        "mean_ri_error_nucleus": -0.00414,
+        "mean_ri_error_nucleoli": -0.01151,
+        "mean_ri_error_lipid_droplets": -0.03017,
+        "mean_abs_ri_error_cytoplasm": 0.00852,
+        "mean_abs_ri_error_nucleus": 0.00414,
+        "mean_abs_ri_error_nucleoli": 0.01151,
+        "mean_abs_ri_error_lipid_droplets": 0.03017
+      },
+      "rytov_constrained": {
+        "rmse_near_cell": 0.00488,
+        "dry_mass_error_pct": 13.79028,
+        "dry_mass_error_near_cell_pct": -4.54085,
+        "dry_mass_true_pg": 51.07194,
+        "mean_ri_error_cytoplasm": -0.00318,
+        "mean_ri_error_nucleus": 0.00319,
+        "mean_ri_error_nucleoli": -0.0031,
+        "mean_ri_error_lipid_droplets": -0.02176,
+        "mean_abs_ri_error_cytoplasm": 0.00318,
+        "mean_abs_ri_error_nucleus": 0.00319,
+        "mean_abs_ri_error_nucleoli": 0.0031,
+        "mean_abs_ri_error_lipid_droplets": 0.02176
+      }
+    }
+  },
+  "calibration_curve": {
+    "0": 0.00927,
+    "2": 0.00725,
+    "5": 0.00609,
+    "10": 0.00542,
+    "20": 0.00545,
+    "50": 0.00649,
+    "100": 0.00746,
+    "200": 0.0083
+  }
+}

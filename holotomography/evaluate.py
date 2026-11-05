@@ -158,6 +158,7 @@ def plot_line(xs, series: dict, xlabel: str, title: str, out: Path, xlog=False, 
         ax.axvline(mark, color=INK_2, ls="--", lw=1)
     if xlog:
         ax.set_xscale("symlog", linthresh=1)
+        ax.set_xlim(-0.2, xs[-1] * 1.15)
     ax.set_xticks(xs)
     ax.set_xticklabels([str(x) for x in xs])
     ax.set_xlabel(xlabel)
@@ -234,7 +235,7 @@ def main():
               {"Rytov, direct": [metrics["by_angles"][a]["rytov_direct"]["rmse_near_cell"] for a in angle_counts],
                f"Rytov + {chosen} iterations": [metrics["by_angles"][a]["rytov_constrained"]["rmse_near_cell"]
                                                 for a in angle_counts]},
-              "illumination angles", "More angles fill more of Fourier space", results / "angles.png")
+              "illumination angles", "Past about 25 angles, more angles barely help", results / "angles.png")
     print(f"wrote {results}/")
 
 
