@@ -27,6 +27,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
+from matplotlib.colors import ListedColormap  # noqa: E402
 from scipy import ndimage as ndi  # noqa: E402
 from skimage.segmentation import find_boundaries  # noqa: E402
 
@@ -87,15 +88,15 @@ def plot_examples(test, virtual, seg_real, seg_virtual, idx, out: Path):
         axes[r, 3].imshow(virtual[i], cmap="gray", vmin=0, vmax=vmax)
         gt_edge = find_boundaries(test["nuclei"][i])
         pred_edge = find_boundaries(seg_virtual[i])
-        axes[r, 3].imshow(np.ma.masked_where(~gt_edge, gt_edge), cmap="Greens", vmin=0, vmax=1.2)
-        axes[r, 3].imshow(np.ma.masked_where(~pred_edge, pred_edge), cmap="autumn", vmin=0, vmax=1)
+        axes[r, 3].imshow(np.ma.masked_where(~gt_edge, gt_edge), cmap=ListedColormap(["#3ccf7e"]))
+        axes[r, 3].imshow(np.ma.masked_where(~pred_edge, pred_edge), cmap=ListedColormap([ORANGE]), alpha=0.9)
         for ax in axes[r]:
             ax.set_xticks([])
             ax.set_yticks([])
             ax.grid(False)
     for ax, title in zip(axes[0], cols):
         ax.set_title(title)
-    fig.text(0.5, 0.005, "right column: green = true nucleus outline, red = predicted", ha="center", color=INK_2)
+    fig.text(0.5, 0.06, "right column: green = true nucleus outline, orange = predicted", ha="center", color=INK_2)
     fig.savefig(out, dpi=100, bbox_inches="tight")
     plt.close(fig)
 

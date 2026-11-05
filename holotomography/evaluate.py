@@ -80,6 +80,7 @@ class Reconstructor:
         self.spectrum, self.measured = fill_spectrum(phases, k_in, setup.dx, setup.dz, setup.nz,
                                                      setup.wavelength, setup.n_medium, setup.na_objective)
         self.setup = setup
+        self.coverage = float(self.measured.mean())
 
     def run(self, checkpoints):
         """Yields (iterations, RI volume) at each checkpoint."""
@@ -104,6 +105,8 @@ def score(ri: np.ndarray, cell: dict, setup: Setup) -> dict:
     out = {
         "rmse_near_cell": float(np.sqrt(((ri - true)[near] ** 2).mean())),
         "dry_mass_error_pct": float(((ri - setup.n_medium).sum() / (true - setup.n_medium).sum() - 1) * 100),
+        "dry_mass_error_near_cell_pct": float(((ri - setup.n_medium)[near].sum()
+                                               / (true - setup.n_medium)[near].sum() - 1) * 100),
         "dry_mass_true_pg": float((true - setup.n_medium).sum() * voxel / ALPHA),
     }
     for region in REGIONS:
@@ -194,11 +197,14 @@ def main():
     methods = {"born_direct": [], "rytov_direct": [], "rytov_constrained": []}
     by_angles = {ring: {"rytov_direct": [], "rytov_constrained": []} for ring in RING_SIZES}
     example = None
+    coverage = {ring: [] for ring in RING_SIZES}
     for seed in range(args.n_test):
         cell = measured_cell(seed, setup, max(RING_SIZES))
         for ring in RING_SIZES:
             sample, background, k_in = subset(cell, ring)
-            rytov = dict(Reconstructor(sample, background, k_in, setup, "rytov").run([0, chosen]))
+            rec = Reconstructor(sample, background, k_in, setup, "rytov")
+            coverage[ring].append(rec.coverage)
+            rytov = dict(rec.run([0, chosen]))
             by_angles[ring]["rytov_direct"].append(score(rytov[0], cell, setup))
             by_angles[ring]["rytov_constrained"].append(score(rytov[chosen], cell, setup))
             if ring == MAIN_RING:
@@ -214,7 +220,8 @@ def main():
         "test_cells": args.n_test, "angles": MAIN_RING + 1, "iterations": chosen,
         "noise": setup.noise, "na_objective": setup.na_objective, "na_illumination": setup.na_illumination,
         "methods": {name: average(scores) for name, scores in methods.items()},
-        "by_angles": {ring + 1: {name: average(scores) for name, scores in v.items()}
+        "by_angles": {ring + 1: {"fourier_coverage": round(float(np.mean(coverage[ring])), 5),
+                                 **{name: average(scores) for name, scores in v.items()}}
                       for ring, v in by_angles.items()},
         "calibration_curve": dict(zip(ITERATIONS, [round(x, 5) for x in calib_rmse])),
     }
