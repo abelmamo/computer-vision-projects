@@ -1,0 +1,178 @@
+{
+  "split": {
+    "test": 512,
+    "val": 280,
+    "calibration": 52,
+    "train": 500
+  },
+  "test_composition": {
+    "good": 250,
+    "Blowhole": 77,
+    "Break": 57,
+    "Crack": 38,
+    "Fray": 21,
+    "Uneven": 69
+  },
+  "target_recall_on_validation": 0.95,
+  "border_analysis": {
+    "description": "Fraction of defect-free test tiles whose highest-scoring patch lies on the outer ring of the patch grid",
+    "raw_score": 0.9639999866485596,
+    "position_normalized": 0.19599999487400055
+  },
+  "autoencoder": {
+    "threshold": 0.006932657677680254,
+    "validation_operating_point": {
+      "recall": 0.9538461538461539,
+      "false_positive_rate": 0.8933333333333333,
+      "precision": 0.4806201550387597,
+      "tp": 124,
+      "fp": 134,
+      "fn": 6,
+      "tn": 16
+    },
+    "image": {
+      "auroc": 0.5253129770992366,
+      "average_precision": 0.5431122008346437,
+      "auroc_by_type": {
+        "Blowhole": 0.503064935064935,
+        "Break": 0.5874385964912281,
+        "Crack": 0.42200000000000004,
+        "Fray": 0.5895238095238096,
+        "Uneven": 0.5361739130434783
+      }
+    },
+    "operating_point": {
+      "recall": 0.9656488549618321,
+      "false_positive_rate": 0.912,
+      "precision": 0.525987525987526,
+      "tp": 253,
+      "fp": 228,
+      "fn": 9,
+      "tn": 22
+    },
+    "recall_by_type": {
+      "Blowhole": 0.935064935064935,
+      "Break": 1.0,
+      "Crack": 0.9736842105263158,
+      "Fray": 0.9523809523809523,
+      "Uneven": 0.9710144927536232
+    },
+    "pixel": {
+      "auroc": 0.6143640333639937,
+      "average_precision": 0.077124709593434,
+      "defect_pixel_fraction": 0.0457518994808197,
+      "auroc_by_type": {
+        "Blowhole": 0.9427246927404824,
+        "Break": 0.6534502390995884,
+        "Crack": 0.9263609743307151,
+        "Fray": 0.5453916884247503,
+        "Uneven": 0.6334560222225476
+      }
+    },
+    "ms_per_image_cpu": 10.2
+  },
+  "patchcore_raw": {
+    "threshold": 26.503971099853516,
+    "validation_operating_point": {
+      "recall": 0.9538461538461539,
+      "false_positive_rate": 0.46,
+      "precision": 0.6424870466321243,
+      "tp": 124,
+      "fp": 69,
+      "fn": 6,
+      "tn": 81
+    },
+    "image": {
+      "auroc": 0.8744885496183206,
+      "average_precision": 0.8727262889674933,
+      "auroc_by_type": {
+        "Blowhole": 0.8773506493506493,
+        "Break": 0.9684912280701754,
+        "Crack": 0.8087368421052632,
+        "Fray": 0.9300952380952381,
+        "Uneven": 0.8129275362318841
+      }
+    },
+    "operating_point": {
+      "recall": 0.9541984732824428,
+      "false_positive_rate": 0.472,
+      "precision": 0.6793478260869565,
+      "tp": 250,
+      "fp": 118,
+      "fn": 12,
+      "tn": 132
+    },
+    "recall_by_type": {
+      "Blowhole": 0.948051948051948,
+      "Break": 1.0,
+      "Crack": 0.8947368421052632,
+      "Fray": 0.9523809523809523,
+      "Uneven": 0.9565217391304348
+    },
+    "pixel": {
+      "auroc": 0.8697110876633489,
+      "average_precision": 0.2782691165406792,
+      "defect_pixel_fraction": 0.0457518994808197,
+      "auroc_by_type": {
+        "Blowhole": 0.9741001462228255,
+        "Break": 0.9597244071604785,
+        "Crack": 0.8807237162296069,
+        "Fray": 0.9490703223230804,
+        "Uneven": 0.7045039281406803
+      }
+    },
+    "ms_per_image_cpu": 742.6
+  },
+  "patchcore": {
+    "threshold": 3.981837749481201,
+    "validation_operating_point": {
+      "recall": 0.9538461538461539,
+      "false_positive_rate": 0.07333333333333333,
+      "precision": 0.9185185185185185,
+      "tp": 124,
+      "fp": 11,
+      "fn": 6,
+      "tn": 139
+    },
+    "image": {
+      "auroc": 0.966030534351145,
+      "average_precision": 0.9545339910622749,
+      "auroc_by_type": {
+        "Blowhole": 0.9638961038961039,
+        "Break": 0.9743157894736842,
+        "Crack": 0.9518947368421052,
+        "Fray": 0.9500952380952381,
+        "Uneven": 0.9742028985507246
+      }
+    },
+    "operating_point": {
+      "recall": 0.9732824427480916,
+      "false_positive_rate": 0.12,
+      "precision": 0.8947368421052632,
+      "tp": 255,
+      "fp": 30,
+      "fn": 7,
+      "tn": 220
+    },
+    "recall_by_type": {
+      "Blowhole": 0.987012987012987,
+      "Break": 1.0,
+      "Crack": 0.8947368421052632,
+      "Fray": 0.9047619047619048,
+      "Uneven": 1.0
+    },
+    "pixel": {
+      "auroc": 0.8522131036685745,
+      "average_precision": 0.3165804558645182,
+      "defect_pixel_fraction": 0.0457518994808197,
+      "auroc_by_type": {
+        "Blowhole": 0.9669042347703608,
+        "Break": 0.9271441181549738,
+        "Crack": 0.8790592413823387,
+        "Fray": 0.9574436115809746,
+        "Uneven": 0.6360395118596714
+      }
+    },
+    "ms_per_image_cpu": 660.1
+  }
+}

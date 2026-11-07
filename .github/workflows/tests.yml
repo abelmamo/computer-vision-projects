@@ -16,6 +16,6 @@ jobs:
       - name: Install CPU dependencies
         run: |
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install scikit-image scipy pillow numpy matplotlib pytest
+          pip install scikit-image scikit-learn scipy pillow numpy matplotlib pytest
       - name: Run tests
         run: pytest -q tests

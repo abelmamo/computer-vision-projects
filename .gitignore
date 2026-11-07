@@ -18,3 +18,7 @@ outputs/
 
 # OS
 .DS_Store
+
+# Feature caches
+cache/
+cache_*/

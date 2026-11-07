@@ -1,0 +1,6 @@
+{
+  "threshold": 2.4459939002990723,
+  "target_recall": 0.95,
+  "chosen_on": "validation",
+  "score": "position-normalized PatchCore"
+}

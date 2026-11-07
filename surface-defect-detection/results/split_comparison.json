@@ -1,0 +1,54 @@
+{
+  "test_image_auroc": {
+    "autoencoder": {
+      "split_by_image": 0.5253129770992366,
+      "split_by_tile": 0.6033643204957946
+    },
+    "patchcore_raw": {
+      "split_by_image": 0.8744885496183206,
+      "split_by_tile": 0.8223566638794616
+    },
+    "patchcore": {
+      "split_by_image": 0.966030534351145,
+      "split_by_tile": 0.8360631547882544
+    }
+  },
+  "held_out_tiles_with_a_photo_in_training": {
+    "split_by_image": {
+      "val_defect_free": {
+        "with_photo_in_training": 148,
+        "total": 150
+      },
+      "val_defective": {
+        "with_photo_in_training": 27,
+        "total": 130
+      },
+      "test_defect_free": {
+        "with_photo_in_training": 245,
+        "total": 250
+      },
+      "test_defective": {
+        "with_photo_in_training": 49,
+        "total": 262
+      }
+    },
+    "split_by_tile": {
+      "val_defect_free": {
+        "with_photo_in_training": 0,
+        "total": 154
+      },
+      "val_defective": {
+        "with_photo_in_training": 0,
+        "total": 149
+      },
+      "test_defect_free": {
+        "with_photo_in_training": 0,
+        "total": 251
+      },
+      "test_defective": {
+        "with_photo_in_training": 0,
+        "total": 243
+      }
+    }
+  }
+}
