@@ -4,26 +4,14 @@ from pathlib import Path
 
 import cv2
 import face_recognition
-import numpy as np
+
+from faces import match_face
 
 
 def load_database(db_path: str):
     with open(db_path, "rb") as f:
         db = pickle.load(f)
     return db["encodings"], db["names"]
-
-
-def match_face(encoding, known_encodings, known_names, tolerance: float = 0.6):
-    if not known_encodings:
-        return "Unknown", None
-
-    distances = face_recognition.face_distance(known_encodings, encoding)
-    best_idx = int(np.argmin(distances))
-    best_distance = distances[best_idx]
-
-    if best_distance <= tolerance:
-        return known_names[best_idx], float(best_distance)
-    return "Unknown", float(best_distance)
 
 
 def annotate(frame, box, label):
@@ -100,6 +88,8 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
 
     known_encodings, known_names = load_database(args.db)
+    if not known_encodings:
+        print(f"Warning: {args.db} has no enrolled faces, so everyone will be 'Unknown'")
 
     if args.source is None:
         run_webcam(known_encodings, known_names, args.tolerance)

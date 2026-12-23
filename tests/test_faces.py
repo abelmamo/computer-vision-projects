@@ -1,4 +1,7 @@
 """Tests for the face project's helpers. They need neither dlib nor OpenCV."""
+import numpy as np
+import pytest
+
 from test_models import load_module
 
 
@@ -8,3 +11,20 @@ def test_largest_face_is_enrolled_not_the_first():
     subject = (20, 220, 170, 100)     # 150 x 120
     assert faces.largest_face([background, subject]) == subject
     assert faces.largest_face([background]) == background
+
+
+def test_match_picks_the_closest_person_within_tolerance():
+    faces = load_module("face-detection-recognition", "faces")
+    known = [np.array([0.0, 0.0]), np.array([1.0, 0.0])]
+    names = ["alice", "bob"]
+    name, distance = faces.match_face(np.array([0.8, 0.0]), known, names)
+    assert name == "bob" and distance == pytest.approx(0.2)
+    # Distance 0.5 passes a tolerance of 0.6 but not one of 0.4.
+    far = np.array([1.5, 0.0])
+    assert faces.match_face(far, known, names, tolerance=0.6)[0] == "bob"
+    assert faces.match_face(far, known, names, tolerance=0.4) == ("Unknown", pytest.approx(0.5))
+
+
+def test_empty_database_gives_unknown():
+    faces = load_module("face-detection-recognition", "faces")
+    assert faces.match_face(np.zeros(2), [], []) == ("Unknown", None)

@@ -63,6 +63,6 @@ person's name, otherwise "Unknown".
 
 - `detect_faces.py`: Haar-cascade face detection (image/webcam)
 - `enroll.py`: builds a face-embedding database from labeled photos
-- `faces.py`: picks the face to enroll
+- `faces.py`: picks the face to enroll, and matches a face to the database
 - `recognize.py`: detects + identifies faces against the enrolled database
 - `requirements.txt`: dependencies
