@@ -11,6 +11,7 @@ import torchvision.transforms.functional as TF
 from torch.utils.data import DataLoader, random_split
 
 from dataset import Augmented, SegmentationDataset
+from losses import BCEDiceLoss
 from unet import UNet
 
 
@@ -68,6 +69,7 @@ def main():
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--val-split", type=float, default=0.15)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--loss", choices=("bce", "bce_dice"), default="bce")
     parser.add_argument("--augment", action="store_true",
                         help="Random flips and 90-degree rotations (for images with no fixed 'up')")
     parser.add_argument("--out", default="unet.pt")
@@ -103,7 +105,7 @@ def main():
     val_loader = DataLoader(val_set, batch_size=args.batch_size, shuffle=False, num_workers=2)
 
     model = UNet(in_channels=3, num_classes=1).to(device)
-    criterion = nn.BCEWithLogitsLoss()
+    criterion = BCEDiceLoss() if args.loss == "bce_dice" else nn.BCEWithLogitsLoss()
     optimizer = optim.Adam(model.parameters(), lr=args.lr)
 
     best_dice = 0.0

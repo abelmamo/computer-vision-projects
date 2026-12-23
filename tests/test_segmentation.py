@@ -59,3 +59,19 @@ def test_augmentation_moves_image_and_mask_together():
         assert new_mask.sum() == mask.sum()          # nothing lost
         seen.add(tuple(new_mask.flatten().tolist()))
     assert len(seen) == 8                            # 4 rotations x optional flip
+
+
+def test_dice_loss_penalizes_a_missed_small_object_more_than_bce():
+    losses = load_module("image-segmentation", "losses")
+    target = torch.zeros(1, 1, 32, 32)
+    target[..., :4, :4] = 1.0                       # 1.6% of the pixels
+    perfect = (target * 2 - 1) * 20
+    missed = torch.full_like(target, -4.0)          # predicts background everywhere
+    combined, bce = losses.BCEDiceLoss(), torch.nn.BCEWithLogitsLoss()
+    assert combined(perfect, target) < 1e-3
+    assert bce(missed, target) < 0.1                # cross-entropy barely notices
+    assert combined(missed, target) > 0.8
+
+    logits = torch.zeros_like(target, requires_grad=True)
+    combined(logits, target).backward()
+    assert torch.isfinite(logits.grad).all() and logits.grad.abs().sum() > 0
