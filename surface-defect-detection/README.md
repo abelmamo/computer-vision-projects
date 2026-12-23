@@ -326,11 +326,13 @@ After `fit.py` has written `patchcore_bank.pt` (model files are not stored
 in the repository):
 
 ```bash
-python detect.py tile.jpg --weights $W
+python detect.py tile.jpg --weights $W        # one image
+python detect.py path/to/tiles --weights $W   # every image in a folder
 ```
 
 Prints the score as a multiple of the alarm threshold and a verdict, and
-writes `outputs/heatmap_<name>.png`.
+writes `outputs/heatmap_<name>.png`. `outputs/report.csv` lists all images with
+the highest score first, so the tiles to check by hand are at the top.
 
 ## Files
 
