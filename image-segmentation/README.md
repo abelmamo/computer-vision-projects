@@ -36,7 +36,10 @@ python train.py --images-dir dataset/images --masks-dir dataset/masks \
 ```
 
 Trains with BCE-with-logits loss, tracks Dice coefficient on a held-out
-validation split, and saves the best checkpoint to `unet.pt`.
+validation split, and saves the best checkpoint to `unet.pt`. The split is
+fixed by `--seed` (default 0), and the names of the validation images are
+written to `val_files.txt`, so a later evaluation can use exactly the images
+the model was not trained on.
 
 ## Predict
 
