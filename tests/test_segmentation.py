@@ -75,3 +75,17 @@ def test_dice_loss_penalizes_a_missed_small_object_more_than_bce():
     logits = torch.zeros_like(target, requires_grad=True)
     combined(logits, target).backward()
     assert torch.isfinite(logits.grad).all() and logits.grad.abs().sum() > 0
+
+
+@pytest.mark.parametrize("plain", [False, True])
+def test_checkpoint_rebuilds_the_trained_width(tmp_path, plain):
+    unet = load_module("image-segmentation", "unet")
+    predict = load_module("image-segmentation", "predict")
+    width = 64 if plain else 8       # checkpoints without a width are 64 wide
+    model = unet.UNet(num_classes=1, base_channels=width).eval()
+    saved = model.state_dict() if plain else {"model_state": model.state_dict(), "base_channels": width}
+    torch.save(saved, tmp_path / "unet.pt")
+    loaded = predict.load_model(str(tmp_path / "unet.pt"), torch.device("cpu"))
+    x = torch.rand(1, 3, 32, 32)
+    with torch.no_grad():
+        assert torch.equal(loaded(x), model(x))

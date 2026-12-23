@@ -1,5 +1,7 @@
 import argparse
+import csv
 import random
+import time
 from pathlib import Path
 
 import numpy as np
@@ -69,10 +71,14 @@ def main():
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--val-split", type=float, default=0.15)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--base-channels", type=int, default=64,
+                        help="Width of the first U-Net level (16 trains quickly on CPU)")
     parser.add_argument("--loss", choices=("bce", "bce_dice"), default="bce")
     parser.add_argument("--augment", action="store_true",
                         help="Random flips and 90-degree rotations (for images with no fixed 'up')")
     parser.add_argument("--out", default="unet.pt")
+    parser.add_argument("--log", default="training_log.csv",
+                        help="Per-epoch loss and validation Dice are written here")
     parser.add_argument("--val-list", default="val_files.txt",
                         help="The names of the validation images are written here")
     args = parser.parse_args()
@@ -104,14 +110,18 @@ def main():
     train_loader = DataLoader(train_set, batch_size=args.batch_size, shuffle=True, num_workers=2)
     val_loader = DataLoader(val_set, batch_size=args.batch_size, shuffle=False, num_workers=2)
 
-    model = UNet(in_channels=3, num_classes=1).to(device)
+    model = UNet(in_channels=3, num_classes=1, base_channels=args.base_channels).to(device)
     criterion = BCEDiceLoss() if args.loss == "bce_dice" else nn.BCEWithLogitsLoss()
     optimizer = optim.Adam(model.parameters(), lr=args.lr)
 
-    best_dice = 0.0
+    with open(args.log, "w", newline="") as f:
+        csv.writer(f).writerow(["epoch", "train_loss", "val_dice", "seconds"])
+
+    best_dice = -1.0
     for epoch in range(1, args.epochs + 1):
         model.train()
         running_loss = 0.0
+        start = time.time()
 
         for images, masks in train_loader:
             images, masks = images.to(device), masks.to(device)
@@ -127,11 +137,16 @@ def main():
         train_loss = running_loss / len(train_loader.dataset)
         val_dice = evaluate(model, val_loader, device)
 
-        print(f"Epoch {epoch:02d}/{args.epochs} | loss: {train_loss:.4f} | val_dice: {val_dice:.4f}")
+        elapsed = time.time() - start
+        print(f"Epoch {epoch:02d}/{args.epochs} | loss: {train_loss:.4f} | "
+              f"val_dice: {val_dice:.4f} | {elapsed:.1f}s", flush=True)
+        with open(args.log, "a", newline="") as f:
+            csv.writer(f).writerow([epoch, round(train_loss, 5), round(val_dice, 5), round(elapsed, 1)])
 
         if val_dice > best_dice:
             best_dice = val_dice
-            torch.save(model.state_dict(), args.out)
+            torch.save({"model_state": model.state_dict(), "base_channels": args.base_channels,
+                        "epoch": epoch}, args.out)
             print(f"  -> saved new best model ({best_dice:.4f}) to {args.out}")
 
     print(f"Training done. Best val Dice: {best_dice:.4f}")

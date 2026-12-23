@@ -9,8 +9,12 @@ from unet import UNet
 
 
 def load_model(checkpoint_path: str, device: torch.device) -> UNet:
-    model = UNet(in_channels=3, num_classes=1).to(device)
-    model.load_state_dict(torch.load(checkpoint_path, map_location=device))
+    """Rebuilds the network at the width it was trained with. Also reads plain state dicts."""
+    checkpoint = torch.load(checkpoint_path, map_location=device)
+    if "model_state" not in checkpoint:
+        checkpoint = {"model_state": checkpoint, "base_channels": 64}
+    model = UNet(in_channels=3, num_classes=1, base_channels=checkpoint["base_channels"]).to(device)
+    model.load_state_dict(checkpoint["model_state"])
     return model.eval()
 
 

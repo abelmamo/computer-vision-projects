@@ -42,6 +42,11 @@ fixed by `--seed` (default 0), and the names of the validation images are
 written to `val_files.txt`, so a later evaluation can use exactly the images
 the model was not trained on.
 
+`--base-channels` sets the width of the network (64 by default, 16 is
+practical on a CPU). It is stored in the checkpoint, so `predict.py` and
+`evaluate.py` rebuild the right network on their own. Loss, validation Dice and
+time per epoch are logged to `training_log.csv`.
+
 Add `--augment` for random flips and 90-degree rotations of the training
 images. It suits microscopy, aerial and similar images that have no fixed
 "up", and should stay off for street scenes or portraits.
