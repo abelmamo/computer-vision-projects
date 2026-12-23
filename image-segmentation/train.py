@@ -1,5 +1,8 @@
 import argparse
+import random
+from pathlib import Path
 
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -9,6 +12,19 @@ from torch.utils.data import DataLoader, random_split
 
 from dataset import SegmentationDataset
 from unet import UNet
+
+
+def set_seed(seed: int):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
+def split_dataset(dataset, val_split: float, seed: int):
+    """Seeded train/validation split. It does not depend on any other random call."""
+    val_size = max(1, int(len(dataset) * val_split))
+    generator = torch.Generator().manual_seed(seed)
+    return random_split(dataset, [len(dataset) - val_size, val_size], generator=generator)
 
 
 def make_mask_transform(img_size: int):
@@ -51,8 +67,13 @@ def main():
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--val-split", type=float, default=0.15)
+    parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", default="unet.pt")
+    parser.add_argument("--val-list", default="val_files.txt",
+                        help="The names of the validation images are written here")
     args = parser.parse_args()
+
+    set_seed(args.seed)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
@@ -68,9 +89,10 @@ def main():
         image_transform=image_transform, mask_transform=mask_transform,
     )
 
-    val_size = int(len(full_dataset) * args.val_split)
-    train_size = len(full_dataset) - val_size
-    train_set, val_set = random_split(full_dataset, [train_size, val_size])
+    train_set, val_set = split_dataset(full_dataset, args.val_split, args.seed)
+    val_names = sorted(full_dataset.pairs[i][0].stem for i in val_set.indices)
+    Path(args.val_list).write_text("\n".join(val_names) + "\n")
+    print(f"Train images: {len(train_set)} | validation images: {len(val_set)}")
 
     train_loader = DataLoader(train_set, batch_size=args.batch_size, shuffle=True, num_workers=2)
     val_loader = DataLoader(val_set, batch_size=args.batch_size, shuffle=False, num_workers=2)
