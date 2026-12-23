@@ -1,17 +1,22 @@
 """
 Scores a trained checkpoint against ground-truth masks at each image's
-original resolution and writes results/metrics.json.
+original resolution. Writes results/metrics.json, and results/examples.png with
+the worst, median and best image, so the figure is not a hand-picked success.
 """
 import argparse
 import json
 from pathlib import Path
 
-import numpy as np
-import torch
-from PIL import Image
+import matplotlib
 
-from dataset import SegmentationDataset
-from predict import load_model, predict_mask
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+from PIL import Image  # noqa: E402
+
+from dataset import SegmentationDataset  # noqa: E402
+from predict import load_model, predict_mask  # noqa: E402
 
 
 def confusion(pred: np.ndarray, target: np.ndarray):
@@ -39,6 +44,27 @@ def summarize(counts: list) -> dict:
     pooled = scores(*(sum(c[i] for c in counts) for i in range(3)))
     return {"images": len(counts), "mean_over_images": mean,
             "pooled_pixels": {k: round(v, 4) for k, v in pooled.items()}}
+
+
+def plot_examples(rows: list, out: Path):
+    """rows: (caption, image, ground truth, prediction), one line of panels each."""
+    fig, axes = plt.subplots(len(rows), 3, figsize=(9, 3 * len(rows)), squeeze=False)
+    for line, (caption, image, target, pred) in zip(axes, rows):
+        # White: correct. Orange: predicted but not there. Blue: missed.
+        errors = np.zeros((*target.shape, 3))
+        errors[pred & target] = (1, 1, 1)
+        errors[pred & ~target] = (0.92, 0.41, 0.20)
+        errors[~pred & target] = (0.16, 0.47, 0.84)
+        for ax, panel in zip(line, (image, target, errors)):
+            ax.imshow(panel, cmap="gray")
+            ax.set_xticks([])
+            ax.set_yticks([])
+        line[0].set_ylabel(caption)
+    for ax, title in zip(axes[0], ("Input", "Ground truth", "Prediction (orange: extra, blue: missed)")):
+        ax.set_title(title, loc="left", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(out, dpi=130)
+    plt.close(fig)
 
 
 def main():
@@ -73,6 +99,15 @@ def main():
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))
+
+    dice = [scores(*c)["dice"] for c in counts]
+    order = np.argsort(dice)
+    rows = []
+    for name, i in (("worst", order[0]), ("median", order[len(order) // 2]), ("best", order[-1])):
+        image, pred = predict_mask(model, str(pairs[i][0]), args.img_size)
+        target = np.array(Image.open(pairs[i][1]).convert("L")) > 127
+        rows.append((f"{name}: Dice {dice[i]:.2f}", image, target, np.array(pred) > 127))
+    plot_examples(rows, out_dir / "examples.png")
     print(json.dumps(metrics, indent=2))
 
 

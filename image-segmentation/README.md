@@ -4,6 +4,39 @@ A from-scratch PyTorch implementation of U-Net for binary semantic
 segmentation (e.g. foreground/background, object masks), trainable on any
 image/mask dataset.
 
+## Results: nucleus or background
+
+Trained on the DSB2018 fluorescence microscopy subset released with
+[StarDist](https://github.com/stardist/stardist/releases/tag/0.1.0) and tested
+on its 50 held-out images, at their original resolution.
+
+| Test set (50 images) | IoU | Dice | Precision | Recall |
+|---|---|---|---|---|
+| Mean over images | 0.863 | 0.924 | 0.928 | 0.926 |
+| All pixels pooled | 0.874 | 0.933 | 0.933 | 0.932 |
+
+![Worst, median and best test image](results/examples.png)
+
+The figure shows the worst, median and best test image by Dice.
+
+This task only asks whether a pixel belongs to any nucleus. Telling touching
+nuclei apart is harder, and
+[`biomedical-cell-segmentation`](../biomedical-cell-segmentation) does that on
+the same images.
+
+To reproduce it, unzip `dsb2018.zip` from the StarDist release, then:
+
+```bash
+python prepare_dsb2018.py path/to/dsb2018 --out data/nuclei
+python train.py --images-dir data/nuclei/train/images --masks-dir data/nuclei/train/masks \
+    --epochs 12 --lr 1e-3 --base-channels 16 --augment --seed 0
+python evaluate.py --images-dir data/nuclei/test/images --masks-dir data/nuclei/test/masks
+```
+
+The network has 1.9 million parameters. 380 images were used for training and
+67 for choosing the checkpoint (epoch 10 of 12, validation Dice 0.911), and the
+test images for neither. An epoch takes about 90 seconds on 2 CPU cores.
+
 ## Architecture
 
 Classic U-Net encoder-decoder with skip connections (`unet.py`): 4 downsampling
@@ -60,7 +93,8 @@ python evaluate.py --images-dir dataset/images --masks-dir dataset/masks \
 
 Compares each predicted mask with the ground truth at the image's original
 resolution, not at the size the network works in. Writes IoU, Dice, precision
-and recall to `results/metrics.json`, both as the mean over images and with the
+and recall to `results/metrics.json` and the worst, median and best image to
+`results/examples.png`. The scores are given both as the mean over images and with the
 pixels of all images pooled. The two differ when object sizes vary: the mean
 counts every image equally, and the pooled score is dominated by large
 objects. Leave out `--only` to score a separate test folder.
@@ -81,5 +115,7 @@ original image).
 - `train.py`: training loop with Dice-based validation
 - `losses.py`: BCE + soft Dice loss
 - `evaluate.py`: IoU, Dice, precision and recall on held-out images
+- `prepare_dsb2018.py`: converts the nucleus dataset to the layout above
+- `results/`: metrics, example figure and training log of the reported run
 - `predict.py`: inference + mask/overlay visualization
 - `requirements.txt`: dependencies

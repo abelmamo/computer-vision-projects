@@ -89,3 +89,19 @@ def test_checkpoint_rebuilds_the_trained_width(tmp_path, plain):
     x = torch.rand(1, 3, 32, 32)
     with torch.no_grad():
         assert torch.equal(loaded(x), model(x))
+
+
+def test_label_maps_become_binary_masks(tmp_path):
+    from PIL import Image
+
+    prepare = load_module("image-segmentation", "prepare_dsb2018")
+    for folder in ("images", "masks"):
+        (tmp_path / "raw" / folder).mkdir(parents=True)
+    labels = np.zeros((20, 20), np.uint16)
+    labels[2:8, 2:8], labels[10:16, 10:16] = 1, 300     # ids above 255 must survive
+    Image.fromarray(labels).save(tmp_path / "raw" / "masks" / "a.tif")
+    Image.fromarray(labels * 10).save(tmp_path / "raw" / "images" / "a.tif")
+
+    assert prepare.convert(tmp_path / "raw", tmp_path / "out") == 1
+    mask = np.array(Image.open(tmp_path / "out" / "masks" / "a.png"))
+    assert set(np.unique(mask)) == {0, 255} and (mask > 0).sum() == 72
