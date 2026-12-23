@@ -41,6 +41,10 @@ fixed by `--seed` (default 0), and the names of the validation images are
 written to `val_files.txt`, so a later evaluation can use exactly the images
 the model was not trained on.
 
+Add `--augment` for random flips and 90-degree rotations of the training
+images. It suits microscopy, aerial and similar images that have no fixed
+"up", and should stay off for street scenes or portraits.
+
 ## Evaluate
 
 ```bash

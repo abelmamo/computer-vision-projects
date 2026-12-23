@@ -1,6 +1,7 @@
 """Tests for the binary segmentation project, with synthetic data only."""
 import numpy as np
 import pytest
+import torch
 
 from test_models import load_module
 
@@ -44,3 +45,17 @@ def test_empty_masks_and_pooling():
     out = eval_mod.summarize([(990, 0, 0), (0, 0, 10)])
     assert out["mean_over_images"]["iou"] == 0.5
     assert out["pooled_pixels"]["iou"] == 0.99
+
+
+def test_augmentation_moves_image_and_mask_together():
+    data_mod = load_module("image-segmentation", "dataset")
+    torch.manual_seed(0)
+    mask = (torch.rand(1, 16, 16) > 0.5).float()
+    augmented = data_mod.Augmented([(mask.repeat(3, 1, 1), mask)])
+    seen = set()
+    for _ in range(100):
+        image, new_mask = augmented[0]
+        assert torch.equal(image[:1], new_mask)      # still aligned
+        assert new_mask.sum() == mask.sum()          # nothing lost
+        seen.add(tuple(new_mask.flatten().tolist()))
+    assert len(seen) == 8                            # 4 rotations x optional flip

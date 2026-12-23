@@ -10,7 +10,7 @@ import torchvision.transforms as transforms
 import torchvision.transforms.functional as TF
 from torch.utils.data import DataLoader, random_split
 
-from dataset import SegmentationDataset
+from dataset import Augmented, SegmentationDataset
 from unet import UNet
 
 
@@ -68,6 +68,8 @@ def main():
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--val-split", type=float, default=0.15)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--augment", action="store_true",
+                        help="Random flips and 90-degree rotations (for images with no fixed 'up')")
     parser.add_argument("--out", default="unet.pt")
     parser.add_argument("--val-list", default="val_files.txt",
                         help="The names of the validation images are written here")
@@ -93,6 +95,9 @@ def main():
     val_names = sorted(full_dataset.pairs[i][0].stem for i in val_set.indices)
     Path(args.val_list).write_text("\n".join(val_names) + "\n")
     print(f"Train images: {len(train_set)} | validation images: {len(val_set)}")
+
+    if args.augment:
+        train_set = Augmented(train_set)
 
     train_loader = DataLoader(train_set, batch_size=args.batch_size, shuffle=True, num_workers=2)
     val_loader = DataLoader(val_set, batch_size=args.batch_size, shuffle=False, num_workers=2)

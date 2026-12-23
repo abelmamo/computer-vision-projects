@@ -7,6 +7,28 @@ from PIL import Image
 from torch.utils.data import Dataset
 
 
+class Augmented(Dataset):
+    """
+    Random flips and 90-degree rotations, applied to the image and its mask
+    together. Wraps only the training part of a split, so validation images
+    are never changed. Expects square tensors of shape (C, H, W).
+    """
+
+    def __init__(self, dataset):
+        self.dataset = dataset
+
+    def __len__(self) -> int:
+        return len(self.dataset)
+
+    def __getitem__(self, idx: int):
+        image, mask = self.dataset[idx]
+        k = int(torch.randint(4, (1,)))
+        image, mask = torch.rot90(image, k, (1, 2)), torch.rot90(mask, k, (1, 2))
+        if torch.rand(1) < 0.5:
+            image, mask = image.flip(2), mask.flip(2)
+        return image, mask
+
+
 class SegmentationDataset(Dataset):
     """
     Generic image/mask segmentation dataset.
