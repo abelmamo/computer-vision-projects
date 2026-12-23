@@ -91,19 +91,29 @@ def instances_from_maps(foreground: np.ndarray, boundary: np.ndarray,
     return instance_labels
 
 
-def save_stats_csv(instance_labels: np.ndarray, intensity_image: np.ndarray, out_csv: str):
+def save_stats_csv(instance_labels: np.ndarray, intensity_image: np.ndarray, out_csv: str,
+                   pixel_size_um: float = None):
+    """One row per nucleus. With a pixel size, area and diameter are also given in microns."""
     props = regionprops(instance_labels, intensity_image=intensity_image)
 
     with open(out_csv, "w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["cell_id", "area_px", "centroid_row", "centroid_col",
-                          "eccentricity", "mean_intensity"])
+        header = ["cell_id", "area_px", "centroid_row", "centroid_col",
+                  "eccentricity", "mean_intensity"]
+        if pixel_size_um:
+            header += ["area_um2", "equivalent_diameter_um"]
+        writer.writerow(header)
         for p in props:
-            writer.writerow([
+            row = [
                 p.label, p.area,
                 round(p.centroid[0], 1), round(p.centroid[1], 1),
                 round(p.eccentricity, 3), round(p.mean_intensity, 4),
-            ])
+            ]
+            if pixel_size_um:
+                area_um2 = p.area * pixel_size_um ** 2
+                # Diameter of the circle that has the same area as the nucleus.
+                row += [round(area_um2, 3), round(2 * float(np.sqrt(area_um2 / np.pi)), 3)]
+            writer.writerow(row)
 
     return len(props)
 
@@ -119,7 +129,12 @@ def main():
     parser.add_argument("--out-dir", default="./outputs")
     parser.add_argument("--thresholds", default="results/thresholds.json",
                         help="Post-processing settings written by tune.py")
+    parser.add_argument("--pixel-size", type=float, default=None,
+                        help="Size of one pixel in microns, from the microscope metadata. "
+                             "Adds area and diameter in microns to the CSV")
     args = parser.parse_args()
+    if args.pixel_size is not None and args.pixel_size <= 0:
+        parser.error("--pixel-size must be positive")
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -137,7 +152,7 @@ def main():
     Image.fromarray((overlay * 255).astype(np.uint8)).save(overlay_path)
 
     csv_path = out_dir / f"stats_{Path(args.image).stem}.csv"
-    n_cells = save_stats_csv(instance_labels, image, str(csv_path))
+    n_cells = save_stats_csv(instance_labels, image, str(csv_path), args.pixel_size)
 
     print(f"Detected {n_cells} nuclei.")
     print(f"Saved overlay: {overlay_path}")

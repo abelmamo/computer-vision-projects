@@ -132,6 +132,11 @@ Writes `outputs/segmented_<name>.png` (each nucleus in its own color) and
 `outputs/stats_<name>.csv` (one row per nucleus: area, centroid,
 eccentricity, mean intensity).
 
+Areas in pixels cannot be compared between microscopes or magnifications. If
+the pixel size is known, pass it in microns, for example `--pixel-size 0.325`,
+and the CSV also gets each nucleus's area in square microns and its equivalent
+diameter (the diameter of a circle with the same area).
+
 ## Files
 
 | File | Contents |
