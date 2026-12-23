@@ -69,8 +69,9 @@ python detect.py path/to/video.mp4
 python detect.py
 ```
 
-Detected images are saved to `./outputs/`, with each object's class,
-confidence and bounding box printed to the console. Webcam mode opens a live
+Annotated images are saved to `./outputs/`, and a video is saved as a single
+annotated `.mp4` with the original frame rate. Each object's class,
+confidence and bounding box are printed to the console. Webcam mode opens a live
 annotated window (press `q` to quit).
 
 ## Fine-tune
@@ -98,6 +99,7 @@ fine-tuned model.
 
 - `detect.py`: inference on an image, video or webcam with pretrained or
   fine-tuned weights (`--hide-labels` draws boxes only)
+- `writer.py`: saves annotated images and videos
 - `train.py`: fine-tune YOLOv8 on a dataset described by a YAML file
 - `data.example.yaml`: example dataset config
 - `results/`: metrics and figures from the pill-detection run

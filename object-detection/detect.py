@@ -4,15 +4,20 @@ from pathlib import Path
 import cv2
 from ultralytics import YOLO
 
+from writer import OutputWriter
 
-def run_image(model: YOLO, source: str, out_dir: Path, conf: float, labels: bool = True):
-    results = model.predict(source=source, conf=conf, save=False, verbose=False)
-    for result in results:
+
+def run_source(model: YOLO, source: str, out_dir: Path, conf: float, labels: bool = True):
+    """Image, video or directory. Frames are streamed, so long videos fit in memory."""
+    writer = OutputWriter(out_dir)
+    last_path = None
+    for result in model.predict(source=source, conf=conf, save=False, verbose=False, stream=True):
         # BGR numpy array with boxes (and, unless hidden, class/confidence labels) drawn
         annotated = result.plot(labels=labels, conf=labels)
-        out_path = out_dir / f"detected_{Path(result.path).name}"
-        cv2.imwrite(str(out_path), annotated)
-        print(f"Saved: {out_path}")
+        out_path = writer.write(result.path, annotated)
+        if out_path != last_path:
+            print(f"Saving: {out_path}")
+            last_path = out_path
 
         for box in result.boxes:
             cls_id = int(box.cls.item())
@@ -20,9 +25,10 @@ def run_image(model: YOLO, source: str, out_dir: Path, conf: float, labels: bool
             confidence = float(box.conf.item())
             x1, y1, x2, y2 = [round(v, 1) for v in box.xyxy[0].tolist()]
             print(f"  {label:<15} conf={confidence:.2f} box=({x1}, {y1}, {x2}, {y2})")
+    writer.close()
 
 
-def run_webcam(model: YOLO, conf: float, cam_index: int = 0):
+def run_webcam(model: YOLO, conf: float, labels: bool = True, cam_index: int = 0):
     cap = cv2.VideoCapture(cam_index)
     if not cap.isOpened():
         raise RuntimeError(f"Could not open camera index {cam_index}")
@@ -34,7 +40,7 @@ def run_webcam(model: YOLO, conf: float, cam_index: int = 0):
             break
 
         results = model.predict(source=frame, conf=conf, verbose=False)
-        annotated = results[0].plot()
+        annotated = results[0].plot(labels=labels, conf=labels)
         cv2.imshow("Object Detection", annotated)
 
         if cv2.waitKey(1) & 0xFF == ord("q"):
@@ -63,9 +69,9 @@ def main():
     model = YOLO(args.weights)
 
     if args.source is None:
-        run_webcam(model, args.conf)
+        run_webcam(model, args.conf, labels=not args.hide_labels)
     else:
-        run_image(model, args.source, out_dir, args.conf, labels=not args.hide_labels)
+        run_source(model, args.source, out_dir, args.conf, labels=not args.hide_labels)
 
 
 if __name__ == "__main__":
