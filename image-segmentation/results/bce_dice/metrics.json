@@ -1,0 +1,15 @@
+{
+  "images": 50,
+  "mean_over_images": {
+    "iou": 0.8664,
+    "dice": 0.9263,
+    "precision": 0.9386,
+    "recall": 0.9198
+  },
+  "pooled_pixels": {
+    "iou": 0.8768,
+    "dice": 0.9344,
+    "precision": 0.9372,
+    "recall": 0.9315
+  }
+}

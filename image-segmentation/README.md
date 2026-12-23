@@ -37,6 +37,22 @@ The network has 1.9 million parameters. 380 images were used for training and
 67 for choosing the checkpoint (epoch 10 of 12, validation Dice 0.911), and the
 test images for neither. An epoch takes about 90 seconds on 2 CPU cores.
 
+### Does adding Dice loss help?
+
+The same run with `--loss bce_dice`, everything else unchanged:
+
+| Loss | Mean IoU | Mean Dice | Precision | Recall |
+|---|---|---|---|---|
+| BCE | 0.863 | 0.924 | 0.928 | 0.926 |
+| BCE + Dice | 0.866 | 0.926 | 0.939 | 0.920 |
+
+Not in a way that matters here. Dice improves by 0.002 on average, and on 33 of
+the 50 test images. Each loss was trained once, with one seed, and a gap this
+small could come from the seed alone. Dice loss is meant for small foregrounds,
+and nuclei cover 14% of the pixels in these images, so cross-entropy already
+sees plenty of foreground. The default stays BCE. The numbers for the second
+run are in `results/bce_dice/`.
+
 ## Architecture
 
 Classic U-Net encoder-decoder with skip connections (`unet.py`): 4 downsampling
