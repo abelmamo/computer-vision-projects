@@ -8,13 +8,15 @@ from PIL import Image
 from unet import UNet
 
 
-def predict_mask(image_path: str, checkpoint_path: str, img_size: int = 256):
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
+def load_model(checkpoint_path: str, device: torch.device) -> UNet:
     model = UNet(in_channels=3, num_classes=1).to(device)
     model.load_state_dict(torch.load(checkpoint_path, map_location=device))
-    model.eval()
+    return model.eval()
 
+
+def predict_mask(model: UNet, image_path: str, img_size: int = 256):
+    """Returns the original image and its mask (0 or 255), both at full resolution."""
+    device = next(model.parameters()).device
     original = Image.open(image_path).convert("RGB")
     orig_size = original.size  # (W, H)
 
@@ -50,7 +52,9 @@ if __name__ == "__main__":
     parser.add_argument("--overlay-out", default="overlay.png")
     args = parser.parse_args()
 
-    original, mask = predict_mask(args.image, args.checkpoint, args.img_size)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model = load_model(args.checkpoint, device)
+    original, mask = predict_mask(model, args.image, args.img_size)
     mask.save(args.mask_out)
     overlay(original, mask).save(args.overlay_out)
 
