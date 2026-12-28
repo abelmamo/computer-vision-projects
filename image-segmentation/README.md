@@ -41,6 +41,20 @@ fixed by `--seed` (default 0), and the names of the validation images are
 written to `val_files.txt`, so a later evaluation can use exactly the images
 the model was not trained on.
 
+## Evaluate
+
+```bash
+python evaluate.py --images-dir dataset/images --masks-dir dataset/masks \
+    --checkpoint unet.pt --only val_files.txt
+```
+
+Compares each predicted mask with the ground truth at the image's original
+resolution, not at the size the network works in. Writes IoU, Dice, precision
+and recall to `results/metrics.json`, both as the mean over images and with the
+pixels of all images pooled. The two differ when object sizes vary: the mean
+counts every image equally, and the pooled score is dominated by large
+objects. Leave out `--only` to score a separate test folder.
+
 ## Predict
 
 ```bash
@@ -55,5 +69,6 @@ original image).
 - `unet.py`: U-Net architecture
 - `dataset.py`: generic image/mask dataset loader
 - `train.py`: training loop with Dice-based validation
+- `evaluate.py`: IoU, Dice, precision and recall on held-out images
 - `predict.py`: inference + mask/overlay visualization
 - `requirements.txt`: dependencies

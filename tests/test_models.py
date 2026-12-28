@@ -19,7 +19,7 @@ def load_module(project: str, name: str):
     project_dir = str(ROOT / project)
     if project_dir not in sys.path:
         sys.path.insert(0, project_dir)
-    for cached in ("dataset", "unet", "model", "segment", "train", "evaluate",
+    for cached in ("dataset", "unet", "model", "segment", "train", "evaluate", "predict",
                    "patchcore", "metrics", "autoencoder"):
         sys.modules.pop(cached, None)
     spec = importlib.util.spec_from_file_location(f"{project}_{name}", ROOT / project / f"{name}.py")
