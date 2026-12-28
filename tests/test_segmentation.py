@@ -1,4 +1,7 @@
 """Tests for the binary segmentation project, with synthetic data only."""
+import numpy as np
+import pytest
+
 from test_models import load_module
 
 
@@ -17,3 +20,27 @@ def test_small_dataset_still_gets_a_validation_image():
     train_mod = load_module("image-segmentation", "train")
     train, val = train_mod.split_dataset(list(range(4)), 0.15, seed=0)
     assert len(train) == 3 and len(val) == 1
+
+
+def test_iou_and_dice_on_a_known_overlap():
+    eval_mod = load_module("image-segmentation", "evaluate")
+    target = np.zeros((10, 10), dtype=bool)
+    pred = np.zeros((10, 10), dtype=bool)
+    target[0:4, 0:5] = True   # 20 pixels
+    pred[2:6, 0:5] = True     # 20 pixels, 10 of them shared
+    counts = eval_mod.confusion(pred, target)
+    assert counts == (10, 10, 10)
+    out = eval_mod.scores(*counts)
+    assert out["iou"] == pytest.approx(1 / 3)
+    assert out["dice"] == out["precision"] == out["recall"] == 0.5
+
+
+def test_empty_masks_and_pooling():
+    eval_mod = load_module("image-segmentation", "evaluate")
+    assert eval_mod.scores(0, 0, 0)["iou"] == 1.0
+    assert eval_mod.scores(0, 5, 0)["dice"] == 0.0
+    # A perfect large image and a missed small one: equal weight in the mean,
+    # almost no weight for the small one once pixels are pooled.
+    out = eval_mod.summarize([(990, 0, 0), (0, 0, 10)])
+    assert out["mean_over_images"]["iou"] == 0.5
+    assert out["pooled_pixels"]["iou"] == 0.99
