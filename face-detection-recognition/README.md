@@ -41,7 +41,9 @@ python enroll.py known_faces/ --out known_faces.pkl
 ```
 
 This computes a 128-d face embedding per photo and stores it in
-`known_faces.pkl`.
+`known_faces.pkl`. If a photo contains several faces, the largest one is
+enrolled and a warning is printed, so people in the background are not saved
+under someone else's name.
 
 ## 3. Recognize faces
 
@@ -61,5 +63,6 @@ person's name, otherwise "Unknown".
 
 - `detect_faces.py`: Haar-cascade face detection (image/webcam)
 - `enroll.py`: builds a face-embedding database from labeled photos
+- `faces.py`: picks the face to enroll
 - `recognize.py`: detects + identifies faces against the enrolled database
 - `requirements.txt`: dependencies

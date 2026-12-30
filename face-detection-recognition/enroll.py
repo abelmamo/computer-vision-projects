@@ -4,6 +4,8 @@ from pathlib import Path
 
 import face_recognition
 
+from faces import largest_face
+
 
 def build_database(known_faces_dir: str, out_path: str):
     """
@@ -22,10 +24,10 @@ def build_database(known_faces_dir: str, out_path: str):
             continue
 
         person_name = person_dir.name
-        image_paths = [
+        image_paths = sorted(
             p for p in person_dir.iterdir()
             if p.suffix.lower() in (".jpg", ".jpeg", ".png")
-        ]
+        )
 
         for image_path in image_paths:
             image = face_recognition.load_image_file(str(image_path))
@@ -35,7 +37,11 @@ def build_database(known_faces_dir: str, out_path: str):
                 print(f"  [skip] no face found in {image_path}")
                 continue
 
-            face_encodings = face_recognition.face_encodings(image, face_locations)
+            if len(face_locations) > 1:
+                print(f"  [warn] {len(face_locations)} faces in {image_path}, using the largest")
+
+            box = largest_face(face_locations)
+            face_encodings = face_recognition.face_encodings(image, [box])
             encodings.append(face_encodings[0])
             names.append(person_name)
             print(f"  [ok] {image_path} -> {person_name}")
